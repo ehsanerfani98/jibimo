@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/category_colors.dart';
 import '../../core/constants.dart';
 import '../../providers/app_state.dart';
+import '../../services/sms_monitor.dart';
 import '../../screens/entry/account_party_picker.dart';
 import '../../screens/entry/category_screen.dart';
 import '../../screens/entry/transfer_screen.dart';
@@ -18,8 +19,38 @@ import 'pages/outcome_page.dart';
 import 'pages/reports_page.dart';
 
 /// صفحه اصلی — معادل Main2Activity با چهار تب
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        SmsMonitor.instance.start(context.read<AppState>());
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    SmsMonitor.instance.stop();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      SmsMonitor.instance.checkPending();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

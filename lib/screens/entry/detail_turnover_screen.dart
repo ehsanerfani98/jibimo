@@ -27,6 +27,7 @@ class _DetailTurnoverScreenState extends State<DetailTurnoverScreen> {
   List<TurnoverRow> rows = [];
   BalanceResult? totals;
   double opening = 0;
+  double closing = 0;
 
   @override
   void initState() {
@@ -50,15 +51,18 @@ class _DetailTurnoverScreenState extends State<DetailTurnoverScreen> {
     final sum = await db.detailBalanceInRange(widget.detail.detailCode, f, to);
     if (!mounted) return;
     setState(() {
-      rows = result;
+      // مانده در پایگاه داده به ترتیب زمانی (قدیم به جدید) محاسبه شده است؛
+      // برای نمایش، جدیدترین تراکنش در بالای فهرست قرار می‌گیرد.
+      rows = result.reversed.toList();
       totals = sum;
       opening = open;
+      closing = result.isEmpty ? open : result.last.balance;
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final balance = rows.isEmpty ? opening : rows.last.balance;
+    final balance = closing;
     return Scaffold(
       appBar: AppBar(
         title: Column(
@@ -562,7 +566,7 @@ class _CategoryScreenForEditBodyState extends State<CategoryScreenForEditBody> {
           Card(
             child: ListTile(
               title: Text(party?.title ?? 'طرف حساب'),
-              trailing: const Icon(Icons.keyboard_arrow_left),
+              trailing: const Icon(Icons.keyboard_arrow_right),
               onTap: () async {
                 final picked = await AccountPartyPicker.show(context, selected: party);
                 if (picked != null) setState(() => party = picked);

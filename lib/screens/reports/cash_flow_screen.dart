@@ -177,7 +177,7 @@ class _CashFlowScreenState extends State<CashFlowScreen> {
                           color: b < 0 ? const Color(0xFFB3261E) : AppColors.textPrimary,
                         ),
                       ),
-                      const Icon(Icons.chevron_left, size: 18, color: AppColors.textSecondary),
+                      const Icon(Icons.chevron_right, size: 18, color: AppColors.textSecondary),
                     ],
                   ),
                   onTap: () async {
@@ -399,7 +399,7 @@ class _JournalRow extends StatelessWidget {
                     child: _AccountLine(
                         label: 'بد', title: operation.dbAccTitle, detail: operation.dbDetailTitle),
                   ),
-                  const Icon(Icons.arrow_left, size: 16, color: AppColors.textSecondary),
+                  const Icon(Icons.arrow_left, textDirection: TextDirection.ltr, size: 16, color: AppColors.textSecondary),
                   Expanded(
                     child: _AccountLine(
                         label: 'بس', title: operation.crAccTitle, detail: operation.crDetailTitle),

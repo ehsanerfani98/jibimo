@@ -47,6 +47,44 @@ class SmsInboxService {
       return false;
     }
   }
+
+  /// فعال/غیرفعال کردن پایش پیامک در پس‌زمینه (سرویس اندروید)
+  static Future<void> setMonitoring(bool enabled) async {
+    try {
+      await _channel.invokeMethod('setMonitoring', {'enabled': enabled});
+    } on PlatformException {
+      // نادیده گرفتن خطا
+    } on MissingPluginException {
+      // روی پلتفرم‌های غیر اندروید
+    }
+  }
+
+  /// دریافت و پاک کردن پیامک‌های دریافتی در پس‌زمینه که هنوز پردازش نشده‌اند
+  static Future<List<Map<String, String>>> consumePendingSms() async {
+    try {
+      final result = await _channel.invokeMethod<List<dynamic>>('consumePendingSms');
+      if (result == null) return [];
+      return result.map((e) => Map<String, String>.from(e as Map)).toList();
+    } on PlatformException {
+      return [];
+    } on MissingPluginException {
+      return [];
+    }
+  }
+
+  static Future<void> Function()? _smsListener;
+
+  /// ثبت شنونده دریافت پیامک جدید از سمت اندروید
+  static void setSmsListener(Future<void> Function()? listener) {
+    _smsListener = listener;
+    _channel.setMethodCallHandler((call) async {
+      if (call.method == 'onSms') {
+        final cb = _smsListener;
+        if (cb != null) await cb();
+      }
+      return null;
+    });
+  }
 }
 
 /// خواندن و پردازش پیامک‌های صندوق — معادل GetSMSFromInbox در نسخه اصلی

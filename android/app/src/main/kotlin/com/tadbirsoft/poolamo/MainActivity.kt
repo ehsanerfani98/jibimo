@@ -3,50 +3,84 @@ package com.tadbirsoft.poolamo
 import android.Manifest
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
-/// Activity اصلی — ثبت کانال خواندن پیامک و پشتیبانی از اثر انگشت (FragmentActivity)
+/// Activity اصلی — ثبت کانال خواندن و پایش پیامک و پشتیبانی از اثر انگشت (FragmentActivity)
 class MainActivity : FlutterFragmentActivity() {
     private val channelName = "com.tadbirsoft.poolamo/sms"
+    private var smsChannel: MethodChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
-            .setMethodCallHandler { call, result ->
-                when (call.method) {
-                    "hasPermission" -> result.success(hasSmsPermission())
-                    "requestPermission" -> requestSmsPermission(result)
-                    "readInbox" -> {
-                        val days = (call.argument<Int>("days") ?: 10)
-                        if (!hasSmsPermission()) {
-                            result.success(emptyList<Map<String, String>>())
-                            return@setMethodCallHandler
-                        }
-                        result.success(readInbox(days))
-                    }
-                    else -> result.notImplemented()
-                }
+        val channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
+        smsChannel = channel
+
+        // وقتی پیامک جدیدی در پس‌زمینه برسد، فلاتر را باخبر کن
+        SmsLiveBus.listener = {
+            runOnUiThread {
+                smsChannel?.invokeMethod("onSms", null)
             }
+        }
+
+        channel.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "hasPermission" -> result.success(hasSmsPermission())
+                "requestPermission" -> requestSmsPermission(result)
+                "readInbox" -> {
+                    val days = (call.argument<Int>("days") ?: 10)
+                    if (!hasSmsPermission()) {
+                        result.success(emptyList<Map<String, String>>())
+                        return@setMethodCallHandler
+                    }
+                    result.success(readInbox(days))
+                }
+                "setMonitoring" -> {
+                    val enabled = call.argument<Boolean>("enabled") ?: false
+                    SmsStore.setMonitoringEnabled(this, enabled)
+                    result.success(true)
+                }
+                "consumePendingSms" -> result.success(SmsStore.consumePending(this))
+                else -> result.notImplemented()
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        SmsLiveBus.listener = null
+        smsChannel = null
+        super.onDestroy()
     }
 
     private fun hasSmsPermission(): Boolean =
         ContextCompat.checkSelfPermission(
             this,
             Manifest.permission.READ_SMS
-        ) == PackageManager.PERMISSION_GRANTED
+        ) == PackageManager.PERMISSION_GRANTED &&
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.RECEIVE_SMS
+            ) == PackageManager.PERMISSION_GRANTED
 
     private fun requestSmsPermission(result: MethodChannel.Result) {
         if (hasSmsPermission()) {
             result.success(true)
             return
         }
+        val permissions = mutableListOf(
+            Manifest.permission.READ_SMS,
+            Manifest.permission.RECEIVE_SMS
+        )
+        if (Build.VERSION.SDK_INT >= 33) {
+            permissions.add(Manifest.permission.POST_NOTIFICATIONS)
+        }
         ActivityCompat.requestPermissions(
             this,
-            arrayOf(Manifest.permission.READ_SMS, Manifest.permission.RECEIVE_SMS),
+            permissions.toTypedArray(),
             SMS_REQUEST_CODE
         )
         pendingResult = result
@@ -61,9 +95,7 @@ class MainActivity : FlutterFragmentActivity() {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == SMS_REQUEST_CODE) {
-            pendingResult?.success(
-                grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
-            )
+            pendingResult?.success(hasSmsPermission())
             pendingResult = null
         }
     }

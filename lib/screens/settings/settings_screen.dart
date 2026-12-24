@@ -5,10 +5,12 @@ import '../../core/constants.dart';
 import '../../core/jalali.dart';
 import '../../core/models.dart';
 import '../../providers/app_state.dart';
+import '../../services/sms_inbox_service.dart';
 import '../../widgets/app_widgets.dart';
 import '../../widgets/input_widgets.dart';
 import 'backup_screen.dart';
 import 'lock_helpers.dart';
+import 'subscription_screen.dart';
 
 /// تنظیمات برنامه — معادل SystemSettingActivity
 class SettingsScreen extends StatefulWidget {
@@ -46,6 +48,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     settings.specialNumbers = _specialNumbersCtrl.text.trim();
     settings.specialBillNumber = _specialBillCtrl.text.trim();
     await context.read<AppState>().updateSettings(settings);
+    await SmsInboxService.setMonitoring(settings.readBankSms || settings.readBillSms);
     if (mounted) AppWidgets.snackBar(context, 'تنظیمات ذخیره شد');
   }
 
@@ -111,20 +114,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('خواندن پیامک‌های بانکی'),
-            subtitle: const Text('پیامک‌های واریز/برداشت بانکی را تشخیص و ثبت می‌کند'),
+            subtitle: const Text(
+                'پیامک‌های واریز/برداشت بانکی را در پس‌زمینه بررسی و برای ثبت تراکنش پاپ‌آپ نمایش می‌دهد'),
             value: settings.readBankSms,
-            onChanged: (v) {
+            onChanged: (v) async {
+              if (v) await SmsInboxService.requestPermission();
               setState(() => settings.readBankSms = v);
-              _save();
+              await _save();
             },
           ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('خواندن پیامک‌های قبوض'),
+            subtitle: const Text('پیامک‌های قبض را در پس‌زمینه بررسی و برای ثبت هزینه پاپ‌آپ نمایش می‌دهد'),
             value: settings.readBillSms,
-            onChanged: (v) {
+            onChanged: (v) async {
+              if (v) await SmsInboxService.requestPermission();
               setState(() => settings.readBillSms = v);
-              _save();
+              await _save();
             },
           ),
           SwitchListTile(
@@ -167,7 +174,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           const SizedBox(height: 10),
           Align(
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: OutlinedButton.icon(
               onPressed: _save,
               icon: const Icon(Icons.save_outlined, size: 18),
@@ -209,7 +216,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.lock_outline, color: AppColors.primary),
             title: Text(settings.enablePassword ? 'تغییر رمز ورود' : 'فعال‌سازی رمز ورود'),
-            trailing: const Icon(Icons.chevron_left),
+            trailing: const Icon(Icons.chevron_right),
             onTap: () => _setPassword(context),
           ),
           if (settings.enablePassword)
@@ -217,7 +224,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.lock_open_outlined, color: Color(0xFFB3261E)),
               title: const Text('غیرفعال‌سازی رمز ورود'),
-              trailing: const Icon(Icons.chevron_left),
+              trailing: const Icon(Icons.chevron_right),
               onTap: () => _disablePassword(context),
             ),
           SwitchListTile(
@@ -240,14 +247,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.cleaning_services_outlined, color: Color(0xFFB3261E)),
             title: const Text('حذف عملیات قبل از یک تاریخ'),
-            trailing: const Icon(Icons.chevron_left),
+            trailing: const Icon(Icons.chevron_right),
             onTap: () => _deleteBefore(context),
           ),
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.delete_forever_outlined, color: Color(0xFFB3261E)),
             title: const Text('حذف همه تراکنش‌ها'),
-            trailing: const Icon(Icons.chevron_left),
+            trailing: const Icon(Icons.chevron_right),
             onTap: () => _deleteAll(context),
           ),
           ListTile(
@@ -257,10 +264,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
             subtitle: Text(settings.lastBackupDate.isEmpty
                 ? 'هنوز پشتیبان تهیه نشده'
                 : 'آخرین پشتیبان: ${JalaliDate.fromDb(settings.lastBackupDate).toDisplay()}'),
-            trailing: const Icon(Icons.chevron_left),
+            trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const BackupScreen()),
+            ),
+          ),
+          const SizedBox(height: 18),
+          AppWidgets.sectionHeader('اشتراک'),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.workspace_premium_outlined, color: AppColors.primary),
+            title: const Text('اشتراک ویژه برنامه'),
+            subtitle: const Text('خرید و مدیریت اشتراک از طریق برنامه بازار'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const SubscriptionScreen()),
             ),
           ),
           const SizedBox(height: 18),
@@ -269,7 +289,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.info_outline, color: AppColors.primary),
             title: const Text('درباره ما'),
-            trailing: const Icon(Icons.chevron_left),
+            trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.pushNamed(context, '/about'),
           ),
         ],

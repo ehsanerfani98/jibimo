@@ -34,6 +34,9 @@ dependencies:
   crypto: ^3.0.3
   persian_number_utility: ^1.1.6
 
+  # Bazaar in-app subscription
+  flutter_poolakey: ^2.2.0+1.0.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

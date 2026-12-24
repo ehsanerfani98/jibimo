@@ -387,7 +387,7 @@ class _PayReceiveScreenState extends State<PayReceiveScreen> {
                 'مانده: ${_balanceText(state, person?.detailCode ?? '')}',
                 style: AppWidgets.captionStyle(size: 11),
               ),
-              trailing: const Icon(Icons.keyboard_arrow_left),
+              trailing: const Icon(Icons.keyboard_arrow_right),
               onTap: () async {
                 final picked = await PersonPicker.show(
                   context,
@@ -406,7 +406,7 @@ class _PayReceiveScreenState extends State<PayReceiveScreen> {
                 style: AppWidgets.captionStyle(size: 11),
               ),
               subtitle: Text(account?.title ?? 'انتخاب حساب', style: AppWidgets.bodyStyle(size: 14)),
-              trailing: const Icon(Icons.keyboard_arrow_left),
+              trailing: const Icon(Icons.keyboard_arrow_right),
               onTap: () async {
                 final picked = await AccountPartyPicker.show(context, selected: account);
                 if (picked != null) setState(() => account = picked);

@@ -574,7 +574,7 @@ class _PartyRow extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.keyboard_arrow_left, color: AppColors.textSecondary),
+            const Icon(Icons.keyboard_arrow_right, color: AppColors.textSecondary),
           ],
         ),
       ),

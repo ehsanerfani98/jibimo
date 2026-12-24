@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -10,6 +11,7 @@ import '../core/jalali.dart';
 import '../core/models.dart';
 import '../core/money.dart';
 import '../data/app_database.dart';
+import '../services/subscription_service.dart';
 
 const _uuid = Uuid();
 
@@ -57,6 +59,8 @@ class AppState extends ChangeNotifier {
     await _loadAll();
     ready = true;
     notifyListeners();
+    // اتصال به بازار در پس‌زمینه؛ در صورت نبود بازار خطا نادیده گرفته می‌شود
+    unawaited(SubscriptionService.instance.init());
   }
 
   Future<void> _loadAll() async {

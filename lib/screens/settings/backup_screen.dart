@@ -65,7 +65,7 @@ class _BackupScreenState extends State<BackupScreen> {
             trailing: busy
                 ? const SizedBox(
                     width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.chevron_left),
+                : const Icon(Icons.chevron_right),
             onTap: busy ? null : () => _createBackup(context),
           ),
           if (lastBackupPath != null)
@@ -81,7 +81,7 @@ class _BackupScreenState extends State<BackupScreen> {
             leading: const Icon(Icons.table_view_outlined, color: AppColors.primary),
             title: const Text('خروجی اکسل (CSV)'),
             subtitle: const Text('فایل قابل باز شدن در اکسل — شامل تاریخ، شرح، مبلغ و طرفین'),
-            trailing: const Icon(Icons.chevron_left),
+            trailing: const Icon(Icons.chevron_right),
             onTap: () => _exportCsv(context),
           ),
           const SizedBox(height: 12),
@@ -91,7 +91,7 @@ class _BackupScreenState extends State<BackupScreen> {
             leading: const Icon(Icons.restore_from_trash, color: AppColors.primary),
             title: const Text('بازیابی از فایل پشتیبان'),
             subtitle: const Text('داده‌های فعلی با داده‌های فایل جایگزین می‌شود'),
-            trailing: const Icon(Icons.chevron_left),
+            trailing: const Icon(Icons.chevron_right),
             onTap: () => _restore(context),
           ),
           const SizedBox(height: 18),
@@ -100,14 +100,14 @@ class _BackupScreenState extends State<BackupScreen> {
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.delete_sweep_outlined, color: Color(0xFFB3261E)),
             title: const Text('حذف همه تراکنش‌ها'),
-            trailing: const Icon(Icons.chevron_left),
+            trailing: const Icon(Icons.chevron_right),
             onTap: () => _deleteAll(context),
           ),
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.clear_all, color: Color(0xFFB3261E)),
             title: const Text('حذف پیامک‌های بانکی و قبوض'),
-            trailing: const Icon(Icons.chevron_left),
+            trailing: const Icon(Icons.chevron_right),
             onTap: () => _deleteMessages(context),
           ),
           ListTile(
@@ -115,7 +115,7 @@ class _BackupScreenState extends State<BackupScreen> {
             leading: const Icon(Icons.inventory_2_outlined, color: AppColors.primary),
             title: const Text('بازنشانی داده‌های پیش‌فرض'),
             subtitle: const Text('دسته‌ها و حساب‌های پیش‌فرض در صورت حذف، دوباره ساخته می‌شوند'),
-            trailing: const Icon(Icons.chevron_left),
+            trailing: const Icon(Icons.chevron_right),
             onTap: () => _reseed(context),
           ),
           const SizedBox(height: 18),
@@ -125,7 +125,7 @@ class _BackupScreenState extends State<BackupScreen> {
             leading: const Icon(Icons.receipt_long_outlined, color: AppColors.primary),
             title: const Text('همه تراکنش‌ها'),
             subtitle: const Text('نمایش فهرست کامل تراکنش‌ها'),
-            trailing: const Icon(Icons.chevron_left),
+            trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(

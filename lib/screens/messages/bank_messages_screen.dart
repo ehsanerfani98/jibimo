@@ -204,7 +204,7 @@ class _BankMessagesScreenState extends State<BankMessagesScreen> {
                     dense: true,
                     title: Text(category?.title ?? 'انتخاب دسته',
                         style: AppWidgets.bodyStyle(size: 13.5)),
-                    trailing: const Icon(Icons.keyboard_arrow_left),
+                    trailing: const Icon(Icons.keyboard_arrow_right),
                     onTap: () async {
                       final picked = await CategoryPicker.show(
                         context,
@@ -222,7 +222,7 @@ class _BankMessagesScreenState extends State<BankMessagesScreen> {
                     leading: const Icon(Icons.account_balance_wallet_outlined, size: 18),
                     title: Text(party?.title ?? 'انتخاب حساب',
                         style: AppWidgets.bodyStyle(size: 13.5)),
-                    trailing: const Icon(Icons.keyboard_arrow_left),
+                    trailing: const Icon(Icons.keyboard_arrow_right),
                     onTap: () async {
                       final picked = await AccountPartyPicker.show(context, selected: party);
                       if (picked != null) setState(() => party = picked);

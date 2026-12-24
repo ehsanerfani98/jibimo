@@ -178,8 +178,14 @@ Future<void> seedDatabase(Database db, {bool force = false}) async {
     }, conflictAlgorithm: ConflictAlgorithm.ignore);
   }
 
-  // ردیف تنظیمات
-  batch.insert('SystemSettings', {'LocalAutoKey': 1},
+  // ردیف تنظیمات — پایش پیامک‌های بانکی و قبوض به صورت پیش‌فرض فعال است
+  batch.insert(
+      'SystemSettings',
+      {
+        'LocalAutoKey': 1,
+        'ReadSMSBank': 1,
+        'ReadBillSMS': 1,
+      },
       conflictAlgorithm: ConflictAlgorithm.ignore);
 
   await batch.commit(noResult: true);

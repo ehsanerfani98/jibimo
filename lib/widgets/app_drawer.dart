@@ -14,6 +14,7 @@ import '../../screens/reports/cash_flow_screen.dart';
 import '../../screens/settings/backup_screen.dart';
 import '../../screens/settings/icon_settings_screen.dart';
 import '../../screens/settings/settings_screen.dart';
+import '../../screens/settings/subscription_screen.dart';
 import 'app_widgets.dart';
 
 /// منوی کناری — معادل activity_main_drawer.xml نسخه اندروید
@@ -129,6 +130,10 @@ class AppDrawer extends StatelessWidget {
             _Item(
               label: 'شخصی‌سازی آیکن‌ها',
               onTap: () => _open(context, const IconSettingsScreen()),
+            ),
+            _Item(
+              label: 'اشتراک ویژه',
+              onTap: () => _open(context, const SubscriptionScreen()),
             ),
           ],
         ),
