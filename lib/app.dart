@@ -1,0 +1,57 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:provider/provider.dart';
+
+import 'providers/app_state.dart';
+import 'screens/accounts/cash_accounts_screen.dart';
+import 'screens/help/help_screen.dart';
+import 'screens/home/home_screen.dart';
+import 'screens/settings/backup_screen.dart';
+import 'screens/settings/lock_screen.dart';
+import 'screens/settings/settings_screen.dart';
+import 'screens/splash_screen.dart';
+import 'widgets/app_widgets.dart';
+
+/// ریشه برنامه — تم، RTL کامل و مسیرها
+class PoolamoApp extends StatelessWidget {
+  const PoolamoApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider<AppState>.value(value: AppState.instance),
+      ],
+      child: MaterialApp(
+        title: 'پولامو چیکار کردم؟',
+        debugShowCheckedModeBanner: false,
+        theme: AppWidgets.theme(),
+        locale: const Locale('fa', 'IR'),
+        supportedLocales: const [Locale('fa', 'IR'), Locale('fa')],
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        builder: (context, child) => Directionality(
+          textDirection: TextDirection.rtl,
+          child: child ?? const SizedBox.shrink(),
+        ),
+        initialRoute: '/',
+        routes: {
+          '/': (context) => const SplashScreen(),
+          '/lock': (context) => LockScreen(
+                onUnlocked: () =>
+                    Navigator.of(context).pushReplacementNamed('/home'),
+              ),
+          '/home': (context) => const HomeScreen(),
+          '/about': (context) => const AboutScreen(),
+          '/help': (context) => const HelpScreen(),
+          '/settings': (context) => const SettingsScreen(),
+          '/backup': (context) => const BackupScreen(),
+          '/cashAccounts': (context) => const CashAccountsScreen(),
+        },
+      ),
+    );
+  }
+}

@@ -1,0 +1,62 @@
+name: poolamo
+description: "پولامو چیکار کردم؟ — بازنویسی فلاتر برنامه حسابداری شخصی (مهندسی معکوس از نسخه اندروید)"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.5.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # storage / data
+  sqflite: ^2.3.3+1
+  path: ^1.9.0
+  path_provider: ^2.1.3
+  shared_preferences: ^2.3.2
+
+  # state
+  provider: ^6.1.2
+
+  # ui helpers
+  intl: ^0.19.0
+  fl_chart: ^0.66.2
+  image_picker: ^1.1.2
+  local_auth: ^2.3.0
+  local_auth_android: ^1.0.47
+  share_plus: ^9.0.0
+  file_picker: ^8.0.3+1
+  csv: ^6.0.0
+  uuid: ^4.4.2
+  crypto: ^3.0.3
+  persian_number_utility: ^1.1.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  sqflite_common_ffi: ^2.3.3
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/icons/
+    - assets/images/
+  fonts:
+    - family: Vazir
+      fonts:
+        - asset: assets/fonts/Vazirmatn-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Vazirmatn-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Vazirmatn-Bold.ttf
+          weight: 700
+    - family: Broya
+      fonts:
+        - asset: assets/fonts/broyabd.ttf
+    - family: Awesome
+      fonts:
+        - asset: assets/fonts/awesome.ttf
