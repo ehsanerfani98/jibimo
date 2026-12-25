@@ -15,6 +15,7 @@ class SubscriptionService extends ChangeNotifier {
 
   static const _prefsKeyPlan = 'jibimo_subscription_plan';
   static const _prefsKeyUntil = 'jibimo_subscription_until';
+  static const _prefsKeyTrialStart = 'jibimo_trial_start';
 
   bool _connected = false;
   bool _connecting = false;
@@ -24,6 +25,8 @@ class SubscriptionService extends ChangeNotifier {
   String? _error;
   String? _plan;
   DateTime? _until;
+  int _trialStartMs = 0;
+  bool _trialUsed = false;
   List<SkuDetails> _skus = const [];
   List<PurchaseInfo> _subscriptions = const [];
 
@@ -39,6 +42,9 @@ class SubscriptionService extends ChangeNotifier {
   bool get isActive => _until != null && _until!.isAfter(DateTime.now());
 
   bool get isAvailable => !kIsWeb && Platform.isAndroid;
+
+  /// آیا دوره رایگان یک‌ماهه هنوز برای این دستگاه استفاده نشده است؟
+  bool get canUseTrial => !_trialUsed;
 
   /// راه‌اندازی اولیه: خواندن وضعیت ذخیره‌شده و اتصال به بازار
   Future<void> init() async {
@@ -59,6 +65,8 @@ class SubscriptionService extends ChangeNotifier {
       _plan = prefs.getString(_prefsKeyPlan);
       final ms = prefs.getInt(_prefsKeyUntil) ?? 0;
       _until = ms > 0 ? DateTime.fromMillisecondsSinceEpoch(ms) : null;
+      _trialStartMs = prefs.getInt(_prefsKeyTrialStart) ?? 0;
+      _trialUsed = _trialStartMs > 0;
       notifyListeners();
     } catch (_) {
       // کش محلی در دسترس نیست؛ ادامه بدون خطا
@@ -193,6 +201,28 @@ class SubscriptionService extends ChangeNotifier {
     }
   }
 
+  /// فعال‌سازی دوره رایگان یک‌ماهه — یک‌بار برای هر دستگاه، بدون پرداخت
+  Future<bool> activateTrial() async {
+    if (_trialUsed) return false;
+    final now = DateTime.now();
+    _trialStartMs = now.millisecondsSinceEpoch;
+    _trialUsed = true;
+    _plan = SubscriptionConfig.trialSku;
+    _until = now.add(
+      SubscriptionConfig.durations[SubscriptionConfig.trialSku] ?? const Duration(days: 30),
+    );
+    _error = null;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt(_prefsKeyTrialStart, _trialStartMs);
+    } catch (_) {
+      // ذخیره ناموفق بود؛ اعتبار تا پایان همین اجرا معتبر می‌ماند
+    }
+    await _saveCache();
+    notifyListeners();
+    return true;
+  }
+
   /// بازیابی اشتراک‌های خریداری‌شده از حساب بازار کاربر
   Future<void> restore() async {
     if (!_connected) await _connect();
@@ -212,11 +242,6 @@ class SubscriptionService extends ChangeNotifier {
 
   void _applySubscriptions(List<PurchaseInfo> subs) {
     final active = subs.where((s) => s.purchaseState == PurchaseState.PURCHASED).toList();
-    if (active.isEmpty) {
-      _plan = null;
-      _until = null;
-      return;
-    }
     DateTime? bestUntil;
     String? bestPlan;
     for (final s in active) {
@@ -229,6 +254,17 @@ class SubscriptionService extends ChangeNotifier {
       if (bestUntil == null || end.isAfter(bestUntil)) {
         bestUntil = end;
         bestPlan = s.productId;
+      }
+    }
+    // دوره رایگان درون‌برنامه‌ای — اگر فعال است و از اشتراک پرداختی طولانی‌تر، لحاظ می‌شود
+    if (_trialStartMs > 0) {
+      final trialEnd = DateTime.fromMillisecondsSinceEpoch(_trialStartMs).add(
+        SubscriptionConfig.durations[SubscriptionConfig.trialSku] ?? const Duration(days: 30),
+      );
+      if (trialEnd.isAfter(DateTime.now()) &&
+          (bestUntil == null || trialEnd.isAfter(bestUntil))) {
+        bestUntil = trialEnd;
+        bestPlan = SubscriptionConfig.trialSku;
       }
     }
     _plan = bestPlan;
