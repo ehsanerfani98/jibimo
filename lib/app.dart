@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'core/navigation.dart';
 import 'providers/app_state.dart';
 import 'screens/accounts/cash_accounts_screen.dart';
+import 'screens/help/help_screen.dart';
 import 'screens/home/home_screen.dart';
 import 'screens/settings/backup_screen.dart';
 import 'screens/settings/lock_screen.dart';
