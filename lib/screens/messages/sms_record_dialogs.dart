@@ -209,7 +209,7 @@ Future<bool> recordBillSms(BuildContext context, BillMessage m) async {
     return false;
   }
   final price = double.tryParse(m.price) ?? 0;
-  final selectedParty = party;
+  final selectedParty = party!;
   if (price <= 0) {
     AppWidgets.snackBar(context, 'مبلغ قبض معتبر نیست');
     return false;
