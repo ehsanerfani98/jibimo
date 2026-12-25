@@ -5,44 +5,53 @@
 ///    و به‌جای مقدار زیر قرار دهید.
 /// ۲) در همان بخش سه محصول اشتراکی با شناسه‌های [skus] بسازید
 ///    (سه‌ماهه، شش‌ماهه و سالانه).
+/// ۳) برای «۱ ماه رایگان»: پس از تعریف اولین محصول اشتراکی، قابلیت
+///    «اشتراک آزمایشی» در پنل فعال می‌شود؛ آن را با مدت ۳۰ روز فعال کنید.
+///    دوره آزمایشی به‌صورت خودکار روی همه محصولات اشتراکی اعمال می‌شود و
+///    فقط برای کاربرانی که تاکنون هیچ اشتراکی از برنامه نداشته‌اند یک‌بار فعال است.
+/// ۴) اگر در لیست محصولات پنل، شناسه محصول «اشتراک آزمایشی» نمایش داده شد،
+///    آن را در [trialSku] قرار دهید (اختیاری — کد برای هر اشتراک با شناسه
+///    ناشناخته به‌صورت پیش‌فرض ۳۰ روز اعتبار در نظر می‌گیرد).
 ///
-/// دوره رایگان یک‌ماهه محصول پرداختی نیست و بدون بازار، داخل خود برنامه
-/// یک‌بار برای هر دستگاه فعال می‌شود (رفتار در [SubscriptionService.activateTrial]).
+/// طبق مستندات بازار، وضعیت اشتراک کاربر باید با هر بار باز شدن برنامه
+/// دریافت شود (SubscriptionService.init در صفحه شروع) و در صورت وجود
+/// اشتراک آزمایشی، خدمت مربوطه ارائه شود.
 class SubscriptionConfig {
   static const String rsaPublicKey = 'RSA_PUBLIC_KEY';
-
-  /// دوره رایگان یک‌ماهه — درون‌برنامه‌ای، بدون پرداخت، یک‌بار برای هر دستگاه
-  static const String trialSku = 'jibimo_trial_monthly';
 
   /// اشتراک‌های پرداختی بازار
   static const String quarterSku = 'jibimo_subscription_3month';
   static const String halfYearSku = 'jibimo_subscription_6month';
   static const String yearlySku = 'jibimo_subscription_yearly';
 
-  /// محصولات اشتراکی تعریف‌شده در پنل کافه‌بازار (دوره رایگان شامل آن‌ها نیست)
+  /// شناسه محصول «اشتراک آزمایشی» بازار — پس از فعال‌سازی قابلیت در پنل،
+  /// شناسه‌ای که بازار می‌سازد را اینجا قرار دهید (اختیاری).
+  static const String trialSku = '';
+
+  /// محصولات اشتراکی تعریف‌شده در پنل کافه‌بازار
   static const List<String> skus = [quarterSku, halfYearSku, yearlySku];
 
-  /// مدت اعتبار هر طرح برای نمایش تاریخ پایان روی دستگاه
+  /// مدت اعتبار هر طرح پرداختی برای نمایش تاریخ پایان روی دستگاه
   static const Map<String, Duration> durations = {
-    trialSku: Duration(days: 30),
     quarterSku: Duration(days: 90),
     halfYearSku: Duration(days: 180),
     yearlySku: Duration(days: 365),
   };
 
+  /// مدت اعتبار پیش‌فرض دوره آزمایشی رایگان بازار (۱ ماه)
+  static const Duration trialDuration = Duration(days: 30);
+
   static String planTitle(String sku) => switch (sku) {
-        trialSku => 'دوره رایگان یک‌ماهه',
         quarterSku => 'اشتراک سه‌ماهه',
         halfYearSku => 'اشتراک شش‌ماهه',
         yearlySku => 'اشتراک سالانه',
-        _ => sku,
+        _ => 'اشتراک آزمایشی رایگان',
       };
 
   static String planDescription(String sku) => switch (sku) {
-        trialSku => '۳۰ روز دسترسی کامل به امکانات برنامه، بدون نیاز به پرداخت',
         quarterSku => 'دسترسی کامل به امکانات برنامه به مدت سه ماه',
         halfYearSku => 'دسترسی کامل به امکانات برنامه به مدت شش ماه',
         yearlySku => 'دسترسی کامل به امکانات برنامه به مدت یک سال با تخفیف',
-        _ => '',
+        _ => 'دوره آزمایشی رایگان بازار — فقط یک‌بار برای هر حساب کاربری',
       };
 }

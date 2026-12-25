@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/app_state.dart';
+import '../services/subscription_service.dart';
 import '../widgets/app_widgets.dart';
 
 /// صفحه شروع — مقداردهی پایگاه داده و هدایت به قفل یا خانه
@@ -24,6 +25,9 @@ class _SplashScreenState extends State<SplashScreen> {
   Future<void> _boot() async {
     try {
       final state = context.read<AppState>();
+      // بررسی وضعیت اشتراک کاربر با هر بار باز شدن برنامه (الزام مستندات بازار:
+      // «با هر بار باز شدن برنامه باید اطلاعات اشتراک او دریافت شود»)
+      context.read<SubscriptionService>().init();
       await state.init();
       if (!mounted) return;
       final locked = state.isLocked;

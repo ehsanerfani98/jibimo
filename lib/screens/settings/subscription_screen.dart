@@ -104,7 +104,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'پرداخت طرح‌های سه‌ماهه، شش‌ماهه و سالانه از طریق برنامه کافه‌بازار انجام می‌شود. برای خرید، برنامه بازار باید روی دستگاه نصب باشد و وارد حساب بازار خود شده باشید. دوره رایگان یک‌ماهه بدون نیاز به پرداخت و یک‌بار برای هر دستگاه فعال می‌شود.',
+                    'پرداخت از طریق برنامه کافه‌بازار انجام می‌شود. برای خرید، برنامه بازار باید روی دستگاه نصب باشد و وارد حساب بازار خود شده باشید. کاربرانی که تاکنون هیچ اشتراکی از برنامه نداشته‌اند، با اولین اشتراک از دوره آزمایشی رایگان بهره می‌برند (در صورت فعال بودن در پنل بازار).',
                     style: AppWidgets.captionStyle(size: 11.5),
                   ),
                 ],
@@ -140,8 +140,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
               padding: EdgeInsets.symmetric(vertical: 20),
               child: Center(child: CircularProgressIndicator()),
             )
-          else ...[
-            if (service.canUseTrial && !service.isActive) _trialCard(),
+          else
             for (final plan in plans)
               Card(
                 margin: const EdgeInsets.only(bottom: 10),
@@ -180,7 +179,6 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                   ),
                 ),
               ),
-          ],
           const SizedBox(height: 8),
           OutlinedButton.icon(
             onPressed: service.busy || !service.isAvailable
@@ -205,56 +203,6 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
         ],
       ),
     );
-  }
-
-  /// کارت دوره رایگان یک‌ماهه — بدون نیاز به بازار و پرداخت
-  Widget _trialCard() {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 10),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              SubscriptionConfig.planTitle(SubscriptionConfig.trialSku),
-              style: AppWidgets.bodyStyle(size: 14.5),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              SubscriptionConfig.planDescription(SubscriptionConfig.trialSku),
-              style: AppWidgets.captionStyle(size: 11.5),
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'رایگان',
-                    style: AppWidgets.titleStyle(color: AppColors.primary, size: 15),
-                  ),
-                ),
-                ElevatedButton(
-                  onPressed: () => _activateTrial(),
-                  child: const Text('فعال‌سازی رایگان'),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Future<void> _activateTrial() async {
-    final service = context.read<SubscriptionService>();
-    final ok = await service.activateTrial();
-    if (!mounted) return;
-    if (ok) {
-      AppWidgets.snackBar(context, 'دوره رایگان یک‌ماهه با موفقیت فعال شد');
-    } else {
-      AppWidgets.snackBar(context, 'دوره رایگان قبلاً استفاده شده است');
-    }
   }
 
   Future<void> _buy(String sku, String title) async {
