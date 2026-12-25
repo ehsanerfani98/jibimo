@@ -1,10 +1,9 @@
 /// تنظیمات اشتراک ویژه برنامه (پرداخت درون‌برنامه‌ای کافه‌بازار)
 ///
 /// برای فعال‌سازی واقعی:
-/// ۱) کلید RSA برنامه را از پنل پیشخان بازار (بخش «پرداخت درون‌برنامه‌ای») کپی کنید
-///    و به‌جای مقدار زیر قرار دهید.
-/// ۲) در همان بخش سه محصول اشتراکی با شناسه‌های [skus] بسازید
-///    (سه‌ماهه، شش‌ماهه و سالانه).
+/// ۱) کلید RSA برنامه از پنل پیشخان بازار در [rsaPublicKey] قرار داده شده است. ✅
+/// ۲) در بخش «پرداخت درون‌برنامه‌ای» پنل، سه محصول اشتراکی با شناسه‌های [skus]
+///    بسازید (سه‌ماهه، شش‌ماهه و سالانه).
 /// ۳) برای «۱ ماه رایگان»: پس از تعریف اولین محصول اشتراکی، قابلیت
 ///    «اشتراک آزمایشی» در پنل فعال می‌شود؛ آن را با مدت ۳۰ روز فعال کنید.
 ///    دوره آزمایشی به‌صورت خودکار روی همه محصولات اشتراکی اعمال می‌شود و
@@ -17,7 +16,8 @@
 /// دریافت شود (SubscriptionService.init در صفحه شروع) و در صورت وجود
 /// اشتراک آزمایشی، خدمت مربوطه ارائه شود.
 class SubscriptionConfig {
-  static const String rsaPublicKey = 'RSA_PUBLIC_KEY';
+  static const String rsaPublicKey =
+      'MIHNMA0GCSqGSIb3DQEBAQUAA4G7ADCBtwKBrwCuKX2trRsYQ3hWxuVgf+3NFkuZoF7PzF0PhlfcwaCZh3ARmupdaDZ0mkHJKjRuEWwBrHjwyDTeVFNHEpXm1X3n8whQZBEMhm4PfMGN7U92pPgAC+wkyfATij5PKACCVLTPhflAUvQmbeifhoPz5UYWKE2qGtB5Z34nhdsrSHSEcvLOizo10C3GKharVQkMQQs2YsTo10AkX6pHeA99rssbRVR94tGXC3G2SE0OAP0CAwEAAQ==';
 
   /// اشتراک‌های پرداختی بازار
   static const String quarterSku = 'jibimo_subscription_3month';
