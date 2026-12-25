@@ -6,6 +6,7 @@ import '../../core/category_colors.dart';
 import '../../core/constants.dart';
 import '../../providers/app_state.dart';
 import '../../services/sms_monitor.dart';
+import '../../services/subscription_service.dart';
 import '../../screens/entry/account_party_picker.dart';
 import '../../screens/entry/category_screen.dart';
 import '../../screens/entry/transfer_screen.dart';
@@ -40,7 +41,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     });
   }
 
-  /// راهنمای یک‌باره: کدام بخش‌ها رایگان است و کدام بخش نیازمند اشتراک
+  /// راهنمای یک‌باره: همه امکانات با اشتراک فعال در دسترس هستند
   Future<void> _maybeShowWelcome() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -58,15 +59,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'ثبت دستی درآمد، هزینه و گزارش‌ها همیشه رایگان است.',
+                  'همه امکانات جیبیمو با اشتراک فعال (آزمایشی یا پرداختی) در '
+                  'دسترس است.',
                   style: AppWidgets.bodyStyle(size: 12.5),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'ثبت خودکار پیامک‌های بانکی و قبوض بخشی از اشتراک ویژه است؛ '
-                  'با اولین اشتراک، دوره آزمایشی رایگان یک‌ماهه بازار هم فعال '
-                  'می‌شود. طرح‌های اشتراک در منوی کناری (اشتراک ویژه) و بخش '
-                  'تنظیمات در دسترس هستند.',
+                  'کاربران جدید می‌توانند از طریق برنامه بازار، اشتراک آزمایشی '
+                  'یک‌ماهه را فعال کنند. طرح‌های اشتراک در منوی کناری (اشتراک '
+                  'ویژه) و بخش تنظیمات در دسترس هستند.',
                   style: AppWidgets.bodyStyle(size: 12.5),
                 ),
               ],
@@ -96,6 +97,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      // اگر اشتراک در طول استفاده تمام شده باشد، ورود به صفحه اشتراک
+      if (!SubscriptionService.instance.isActive) {
+        SmsMonitor.instance.stop();
+        Navigator.of(context).pushNamedAndRemoveUntil('/paywall', (_) => false);
+        return;
+      }
       SmsMonitor.instance.checkPending();
     }
   }

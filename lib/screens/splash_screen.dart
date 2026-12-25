@@ -32,8 +32,9 @@ class _SplashScreenState extends State<SplashScreen> {
       final state = context.read<AppState>();
       // بررسی وضعیت اشتراک کاربر با هر بار باز شدن برنامه (الزام مستندات بازار:
       // «با هر بار باز شدن برنامه باید اطلاعات اشتراک او دریافت شود»)
-      context.read<SubscriptionService>().init();
+      final subscription = context.read<SubscriptionService>();
       await state.init();
+      await subscription.init();
       if (!mounted) return;
       // الزام کافه‌بازار: پذیرش قوانین و حریم خصوصی باید پیش از ورود به
       // برنامه و هرگونه دسترسی به داده‌های حساس، با اقدام صریح کاربر
@@ -56,6 +57,11 @@ class _SplashScreenState extends State<SplashScreen> {
           builder: (_) => const FirstRunDialog(),
         );
         if (!mounted) return;
+      }
+      // همه امکانات برنامه فقط با اشتراک فعال (آزمایشی یا پرداختی) در دسترس است
+      if (!subscription.isActive) {
+        Navigator.of(context).pushReplacementNamed('/paywall');
+        return;
       }
       final locked = state.isLocked;
       Navigator.of(context).pushReplacementNamed(locked ? '/lock' : '/home');

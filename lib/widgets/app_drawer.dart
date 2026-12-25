@@ -172,10 +172,6 @@ class AppDrawer extends StatelessWidget {
               label: 'راهنما',
               onTap: () => _open(context, const HelpScreen()),
             ),
-            _Item(
-              label: 'درباره ما',
-              onTap: () => _open(context, const AboutScreen()),
-            ),
           ],
         ),
         _Section(

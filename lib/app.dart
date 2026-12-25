@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 import 'core/navigation.dart';
 import 'providers/app_state.dart';
 import 'screens/accounts/cash_accounts_screen.dart';
-import 'screens/help/help_screen.dart';
 import 'screens/home/home_screen.dart';
 import 'screens/settings/backup_screen.dart';
 import 'screens/settings/lock_screen.dart';
@@ -52,12 +51,12 @@ class JibimoApp extends StatelessWidget {
                     Navigator.of(context).pushReplacementNamed('/home'),
               ),
           '/home': (context) => const HomeScreen(),
-          '/about': (context) => const AboutScreen(),
           '/help': (context) => const HelpScreen(),
           '/settings': (context) => const SettingsScreen(),
           '/backup': (context) => const BackupScreen(),
           '/cashAccounts': (context) => const CashAccountsScreen(),
           '/subscription': (context) => const SubscriptionScreen(),
+          '/paywall': (context) => const SubscriptionScreen(gate: true),
         },
       ),
     );

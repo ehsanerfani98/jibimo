@@ -18,7 +18,7 @@ class SubscriptionService extends ChangeNotifier {
 
   bool _connected = false;
   bool _connecting = false;
-  bool _initialized = false;
+  Future<void>? _initFuture;
   bool _busy = false;
   int _connectionAttempt = 0;
   String? _error;
@@ -41,9 +41,9 @@ class SubscriptionService extends ChangeNotifier {
   bool get isAvailable => !kIsWeb && Platform.isAndroid;
 
   /// راه‌اندازی اولیه: خواندن وضعیت ذخیره‌شده و اتصال به بازار
-  Future<void> init() async {
-    if (_initialized) return;
-    _initialized = true;
+  Future<void> init() => _initFuture ??= _init();
+
+  Future<void> _init() async {
     await _loadCache();
     if (!isAvailable) {
       _error = 'خرید اشتراک فقط در نسخه اندروید و از طریق برنامه بازار ممکن است';
@@ -218,7 +218,6 @@ class SubscriptionService extends ChangeNotifier {
       final purchased = s.purchaseTime > 0
           ? DateTime.fromMillisecondsSinceEpoch(s.purchaseTime)
           : DateTime.now();
-      // اشتراک آزمایشی رایگان بازار ممکن است شناسه محصول متفاوتی داشته باشد؛
       // برای هر شناسه ناشناخته، مدت دوره آزمایشی (۱ ماه) لحاظ می‌شود.
       final duration = SubscriptionConfig.durations[s.productId] ??
           SubscriptionConfig.trialDuration;

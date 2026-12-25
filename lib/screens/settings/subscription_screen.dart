@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/jalali.dart';
@@ -9,14 +10,21 @@ import '../../services/subscription_service.dart';
 import '../../widgets/app_widgets.dart';
 
 /// صفحه اشتراک ویژه — خرید و بازیابی اشتراک از طریق برنامه بازار
+///
+/// اگر [gate] برابر true باشد، این صفحه به‌عنوان دروازه ورود به برنامه
+/// نمایش داده می‌شود و تا فعال شدن اشتراک، کاربر به برنامه راه ندارد.
 class SubscriptionScreen extends StatefulWidget {
-  const SubscriptionScreen({super.key});
+  const SubscriptionScreen({super.key, this.gate = false});
+
+  final bool gate;
 
   @override
   State<SubscriptionScreen> createState() => _SubscriptionScreenState();
 }
 
 class _SubscriptionScreenState extends State<SubscriptionScreen> {
+  bool _leaving = false;
+
   @override
   void initState() {
     super.initState();
@@ -31,6 +39,15 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
   Widget build(BuildContext context) {
     final service = context.watch<SubscriptionService>();
     final state = context.watch<AppState>();
+    if (widget.gate && service.isActive && !_leaving) {
+      _leaving = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        Navigator.of(context).pushReplacementNamed(
+          AppState.instance.isLocked ? '/lock' : '/home',
+        );
+      });
+    }
     final skus = service.skus;
     final plans = skus.isNotEmpty
         ? skus
@@ -51,8 +68,13 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                 ))
             .toList();
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('اشتراک ویژه')),
+    return PopScope(
+      canPop: !widget.gate,
+      child: Scaffold(
+      appBar: AppBar(
+        title: const Text('اشتراک ویژه'),
+        automaticallyImplyLeading: !widget.gate,
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
         children: [
@@ -79,7 +101,11 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              service.isActive ? 'اشتراک شما فعال است' : 'اشتراک فعالی ندارید',
+                              service.isActive
+                                  ? 'اشتراک شما فعال است'
+                                  : widget.gate
+                                      ? 'برای استفاده از جیبیمو اشتراک لازم است'
+                                      : 'اشتراک فعالی ندارید',
                               style: AppWidgets.titleStyle(size: 15),
                             ),
                             if (service.isActive) ...[
@@ -105,7 +131,11 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'پرداخت از طریق برنامه کافه‌بازار انجام می‌شود. برای خرید، برنامه بازار باید روی دستگاه نصب باشد و وارد حساب بازار خود شده باشید. کاربرانی که تاکنون هیچ اشتراکی از برنامه نداشته‌اند، با اولین اشتراک از دوره آزمایشی رایگان بهره می‌برند (در صورت فعال بودن در پنل بازار).',
+                    'هیچ بخشی از برنامه رایگان نیست و همه امکانات فقط با اشتراک فعال '
+                    '(آزمایشی یا پرداختی) در دسترس است. پرداخت از طریق برنامه '
+                    'کافه‌بازار انجام می‌شود؛ برنامه بازار باید روی دستگاه نصب و '
+                    'وارد حساب بازار شما باشد. کاربران جدید می‌توانند از طریق بازار '
+                    'اشتراک آزمایشی یک‌ماهه را فعال کنند.',
                     style: AppWidgets.captionStyle(size: 11.5),
                   ),
                 ],
@@ -171,7 +201,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                             child: Text(
                               service.plan == plan.sku && service.isActive
                                   ? 'تمدید اشتراک'
-                                  : 'خرید اشتراک',
+                                  : plan.sku == SubscriptionConfig.trialSku
+                                      ? 'فعال‌سازی اشتراک آزمایشی'
+                                      : 'خرید اشتراک',
                             ),
                           ),
                         ],
@@ -201,7 +233,15 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
               textAlign: TextAlign.center,
               style: AppWidgets.captionStyle(size: 11),
             ),
+          if (widget.gate) ...[
+            const SizedBox(height: 16),
+            TextButton(
+              onPressed: () => SystemNavigator.pop(),
+              child: const Text('خروج از برنامه'),
+            ),
+          ],
         ],
+      ),
       ),
     );
   }

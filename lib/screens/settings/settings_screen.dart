@@ -55,9 +55,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (ctx) => AlertDialog(
         title: Text('اشتراک ویژه لازم است', style: AppWidgets.titleStyle(size: 15)),
         content: Text(
-          'ثبت خودکار پیامک‌های بانکی و قبوض بخشی از اشتراک ویژه جیبیمو است. '
-          'با اولین اشتراک، دوره آزمایشی رایگان یک‌ماهه بازار نیز فعال می‌شود. '
-          'ثبت دستی عملیات‌ها بدون اشتراک هم به‌طور کامل در دسترس است.',
+          'برای استفاده از همه امکانات جیبیمو، از جمله ثبت خودکار پیامک‌های '
+          'بانکی و قبوض، اشتراک فعال لازم است. با اشتراک آزمایشی یک‌ماهه بازار '
+          'همه بخش‌ها فعال می‌شوند.',
           style: AppWidgets.captionStyle(size: 12),
         ),
         actions: [
@@ -156,7 +156,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             subtitle: Text(
               subActive
                   ? 'پیامک‌های واریز/برداشت بانکی را در پس‌زمینه بررسی و برای ثبت تراکنش پاپ‌آپ نمایش می‌دهد'
-                  : 'قابلیت ویژه — نیاز به اشتراک فعال دارد',
+                  : 'نیاز به اشتراک فعال دارد',
             ),
             value: settings.readBankSms,
             onChanged: (v) async {
@@ -172,7 +172,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             subtitle: Text(
               subActive
                   ? 'پیامک‌های قبض را در پس‌زمینه بررسی و برای ثبت هزینه پاپ‌آپ نمایش می‌دهد'
-                  : 'قابلیت ویژه — نیاز به اشتراک فعال دارد',
+                  : 'نیاز به اشتراک فعال دارد',
             ),
             value: settings.readBillSms,
             onChanged: (v) async {
@@ -353,13 +353,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 AppWidgets.snackBar(context, 'باز کردن لینک پشتیبانی ممکن نشد');
               }
             },
-          ),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.info_outline, color: AppColors.primary),
-            title: const Text('درباره ما'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.pushNamed(context, '/about'),
           ),
         ],
       ),
