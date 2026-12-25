@@ -67,6 +67,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                   price: '',
                 ))
             .toList();
+    // ترتیب ثابت: ابتدا اشتراک آزمایشی، سپس سه‌ماهه، شش‌ماهه و سالانه
+    plans.sort((a, b) => _planOrder(a.sku).compareTo(_planOrder(b.sku)));
 
     return PopScope(
       canPop: !widget.gate,
@@ -274,6 +276,11 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     } else if (service.error != null) {
       AppWidgets.snackBar(context, service.error!);
     }
+  }
+
+  int _planOrder(String sku) {
+    final i = SubscriptionConfig.skus.indexOf(sku);
+    return i < 0 ? SubscriptionConfig.skus.length : i;
   }
 
   String _toJalaliDb(DateTime dt) {
