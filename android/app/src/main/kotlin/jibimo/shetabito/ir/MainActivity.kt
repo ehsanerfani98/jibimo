@@ -1,6 +1,7 @@
 package jibimo.shetabito.ir
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -45,6 +46,10 @@ class MainActivity : FlutterFragmentActivity() {
                     result.success(true)
                 }
                 "consumePendingSms" -> result.success(SmsStore.consumePending(this))
+                "openUrl" -> {
+                    val url = call.argument<String>("url") ?: ""
+                    result.success(openExternalUrl(url))
+                }
                 else -> result.notImplemented()
             }
         }
@@ -54,6 +59,19 @@ class MainActivity : FlutterFragmentActivity() {
         SmsLiveBus.listener = null
         smsChannel = null
         super.onDestroy()
+    }
+
+    /// باز کردن لینک در مرورگر یا برنامه مربوطه (مثل تلگرام)
+    private fun openExternalUrl(url: String): Boolean {
+        if (url.isBlank()) return false
+        return try {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            startActivity(intent)
+            true
+        } catch (_: Exception) {
+            false
+        }
     }
 
     private fun hasSmsPermission(): Boolean =

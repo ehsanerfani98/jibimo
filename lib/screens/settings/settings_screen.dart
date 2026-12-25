@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/constants.dart';
 import '../../core/jalali.dart';
 import '../../core/models.dart';
+import '../../core/support_links.dart';
 import '../../providers/app_state.dart';
 import '../../services/sms_inbox_service.dart';
 import '../../services/subscription_service.dart';
@@ -339,6 +340,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
             subtitle: const Text('مشاهده متن قوانین و شرایط استفاده از برنامه'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => showTermsDialog(context),
+          ),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.telegram, color: AppColors.primary),
+            title: const Text('پشتیبانی تلگرام'),
+            subtitle: const Text(kTelegramSupportUrl),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () async {
+              final ok = await openTelegramSupport();
+              if (!ok && context.mounted) {
+                AppWidgets.snackBar(context, 'باز کردن لینک پشتیبانی ممکن نشد');
+              }
+            },
           ),
           ListTile(
             contentPadding: EdgeInsets.zero,

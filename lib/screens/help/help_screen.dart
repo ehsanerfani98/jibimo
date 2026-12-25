@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/jalali.dart';
 import '../../core/models.dart';
 import '../../core/money.dart';
+import '../../core/support_links.dart';
 import '../../providers/app_state.dart';
 import '../../widgets/app_widgets.dart';
 import '../entry/detail_turnover_screen.dart';
@@ -78,6 +79,21 @@ class AboutScreen extends StatelessWidget {
                       Text('بلوار وکیل‌آباد - خیابان جلال آل احمد - ابتدای جلال ۱۱ - پلاک ۹۷'),
                 ),
               ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.telegram, color: AppColors.primary),
+              title: const Text('پشتیبانی تلگرام'),
+              subtitle: const Text(kTelegramSupportUrl),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () async {
+                final ok = await openTelegramSupport();
+                if (!ok && context.mounted) {
+                  AppWidgets.snackBar(context, 'باز کردن لینک پشتیبانی ممکن نشد');
+                }
+              },
             ),
           ),
           const SizedBox(height: 14),

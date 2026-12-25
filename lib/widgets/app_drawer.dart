@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants.dart';
+import '../../core/support_links.dart';
 import '../../providers/app_state.dart';
 import '../../screens/accounts/cash_accounts_screen.dart';
 import '../../screens/accounts/persons_screen.dart';
@@ -177,8 +178,30 @@ class AppDrawer extends StatelessWidget {
             ),
           ],
         ),
+        _Section(
+          icon: Icons.support_agent,
+          title: 'پشتیبانی',
+          children: [
+            _Item(
+              label: 'پشتیبانی تلگرام',
+              icon: Icons.telegram,
+              onTap: () => _openSupport(context),
+            ),
+          ],
+        ),
       ],
     );
+  }
+
+  Future<void> _openSupport(BuildContext context) async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    Navigator.pop(context);
+    final ok = await openTelegramSupport();
+    if (!ok) {
+      messenger?.showSnackBar(
+        const SnackBar(content: Text('باز کردن لینک پشتیبانی ممکن نشد')),
+      );
+    }
   }
 
   void _open(BuildContext context, Widget page) {

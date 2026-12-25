@@ -3,9 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../core/app_terms.dart';
+import '../core/constants.dart';
 import '../providers/app_state.dart';
 import '../services/subscription_service.dart';
 import '../widgets/app_widgets.dart';
+import '../widgets/first_run_dialog.dart';
 import '../widgets/terms_dialog.dart';
 
 /// صفحه شروع — پذیرش قوانین، مقداردهی پایگاه داده و هدایت به قفل یا خانه
@@ -42,6 +44,17 @@ class _SplashScreenState extends State<SplashScreen> {
         final ok = await _requireConsent();
         if (!ok || !mounted) return;
         await AppTerms.accept();
+        if (!mounted) return;
+      }
+      // پاپ‌آپ تنظیمات اولیه (انتخاب واحد پول و اجازه خواندن پیامک) در اولین ورود
+      final setupDone = await FirstRunDialog.isDone();
+      if (!mounted) return;
+      if (!setupDone && state.monetaryUnit == MonetaryUnit.notSet) {
+        await showDialog<void>(
+          context: context,
+          barrierDismissible: false,
+          builder: (_) => const FirstRunDialog(),
+        );
         if (!mounted) return;
       }
       final locked = state.isLocked;
