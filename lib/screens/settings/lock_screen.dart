@@ -33,7 +33,7 @@ class _LockScreenState extends State<LockScreen> {
     final state = context.read<AppState>();
     if (!state.settings.useFingerprint) return;
     setState(() => biometricBusy = true);
-    final ok = await LockHelpers.authenticate(context, 'ورود به پولامو');
+    final ok = await LockHelpers.authenticate(context, 'ورود به جیبیمو');
     if (!mounted) return;
     setState(() => biometricBusy = false);
     if (ok && mounted) widget.onUnlocked();
@@ -233,35 +233,23 @@ class _LockScreenState extends State<LockScreen> {
   Widget _logo() {
     return Column(
       children: [
-        Container(
-          width: 72,
-          height: 72,
-          decoration: BoxDecoration(
-            color: AppColors.primary,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: const Icon(
-            Icons.account_balance_wallet,
-            color: Colors.white,
-            size: 38,
+        ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: Image.asset(
+            'assets/images/app_icon.png',
+            width: 72,
+            height: 72,
+            fit: BoxFit.cover,
           ),
         ),
         const SizedBox(height: 16),
         const Text(
-          'پولامو',
+          'جیبیمو',
           style: TextStyle(
             fontFamily: 'Vazir',
             fontSize: 24,
             color: Colors.white,
             fontWeight: FontWeight.w600,
-          ),
-        ),
-        const Text(
-          'چیکار کردم؟',
-          style: TextStyle(
-            fontFamily: 'Vazir',
-            fontSize: 14,
-            color: AppColors.amber,
           ),
         ),
       ],

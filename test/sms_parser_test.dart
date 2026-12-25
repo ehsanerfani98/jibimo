@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:poolamo/core/sms_parser.dart';
+import 'package:jibimo/core/sms_parser.dart';
 
 void main() {
   final banks = [

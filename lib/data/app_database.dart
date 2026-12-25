@@ -2,7 +2,7 @@
 ///
 /// در نسخه اصلی داده‌ها در چند فایل جدا (Accounting.db، Persons.db،
 /// BankMessages.db، ...) نگهداری می‌شدند؛ در این بازنویسی همه در یک فایل
-/// `poolamo.db` با همان نام ستون‌ها قرار گرفته‌اند تا انتقال داده ساده باشد.
+/// `jibimo.db` با همان نام ستون‌ها قرار گرفته‌اند تا انتقال داده ساده باشد.
 library;
 
 import 'package:path/path.dart' as p;
@@ -26,7 +26,7 @@ class AppDatabase {
 
   Future<Database> open() async {
     final dir = await getDatabasesPath();
-    final path = p.join(dir, 'poolamo.db');
+    final path = p.join(dir, 'jibimo.db');
     return openDatabase(
       path,
       version: 1,

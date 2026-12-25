@@ -235,7 +235,7 @@ class AppState extends ChangeNotifier {
     final dir = await getApplicationDocumentsDirectory();
     final backups = Directory('${dir.path}/backups');
     if (!await backups.exists()) await backups.create(recursive: true);
-    final name = 'poolamo_backup_${todayJalaliDb()}_${DateTime.now().millisecondsSinceEpoch}.json';
+    final name = 'jibimo_backup_${todayJalaliDb()}_${DateTime.now().millisecondsSinceEpoch}.json';
     return '${backups.path}/$name';
   }
 
@@ -245,7 +245,7 @@ class AppState extends ChangeNotifier {
     final file = File(path);
     await file.writeAsString(
       const JsonEncoder.withIndent('  ').convert({
-        'app': 'poolamo',
+        'app': 'jibimo',
         'version': 1,
         'createdAt': DateTime.now().toIso8601String(),
         'data': data,

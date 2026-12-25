@@ -7,8 +7,8 @@
 class SubscriptionConfig {
   static const String rsaPublicKey = 'RSA_PUBLIC_KEY';
 
-  static const String monthlySku = 'poolamo_subscription_monthly';
-  static const String yearlySku = 'poolamo_subscription_yearly';
+  static const String monthlySku = 'jibimo_subscription_monthly';
+  static const String yearlySku = 'jibimo_subscription_yearly';
 
   static const List<String> skus = [monthlySku, yearlySku];
 

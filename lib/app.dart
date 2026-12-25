@@ -16,8 +16,8 @@ import 'services/subscription_service.dart';
 import 'widgets/app_widgets.dart';
 
 /// ریشه برنامه — تم، RTL کامل و مسیرها
-class PoolamoApp extends StatelessWidget {
-  const PoolamoApp({super.key});
+class JibimoApp extends StatelessWidget {
+  const JibimoApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +29,7 @@ class PoolamoApp extends StatelessWidget {
         ),
       ],
       child: MaterialApp(
-        title: 'پولامو چیکار کردم؟',
+        title: 'جیبیمو',
         debugShowCheckedModeBanner: false,
         navigatorKey: appNavigatorKey,
         theme: AppWidgets.theme(),

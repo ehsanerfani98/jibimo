@@ -77,33 +77,19 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           title: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  color: AppColors.primary,
-                  borderRadius: BorderRadius.circular(10),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: Image.asset(
+                  'assets/images/app_icon.png',
+                  width: 34,
+                  height: 34,
+                  fit: BoxFit.cover,
                 ),
-                child: const Icon(Icons.account_balance_wallet, color: Colors.white, size: 20),
               ),
               const SizedBox(width: 8),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text(
-                    'پولامو',
-                    style: TextStyle(fontFamily: 'Vazir', fontSize: 16, color: Colors.white),
-                  ),
-                  Text(
-                    'چیکار کردم؟',
-                    style: TextStyle(
-                      fontFamily: 'Vazir',
-                      fontSize: 11,
-                      color: AppColors.amber,
-                    ),
-                  ),
-                ],
+              const Text(
+                'جیبیمو',
+                style: TextStyle(fontFamily: 'Vazir', fontSize: 16, color: Colors.white),
               ),
             ],
           ),

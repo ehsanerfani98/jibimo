@@ -40,21 +40,23 @@ class AppDrawer extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: Image.asset(
+                  'assets/images/app_icon.png',
+                  width: 48,
+                  height: 48,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              const SizedBox(height: 10),
               const Text(
-                'پولامو',
+                'جیبیمو',
                 style: TextStyle(
                   fontFamily: 'Vazir',
                   fontSize: 22,
                   color: Colors.white,
                   fontWeight: FontWeight.w600,
-                ),
-              ),
-              const Text(
-                'چیکار کردم؟',
-                style: TextStyle(
-                  fontFamily: 'Vazir',
-                  fontSize: 15,
-                  color: Color(0xFFF2B01E),
                 ),
               ),
               const SizedBox(height: 10),

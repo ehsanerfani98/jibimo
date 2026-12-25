@@ -1,4 +1,4 @@
-package com.tadbirsoft.poolamo
+package jibimo.shetabito.ir
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -12,7 +12,7 @@ import io.flutter.plugin.common.MethodChannel
 
 /// Activity اصلی — ثبت کانال خواندن و پایش پیامک و پشتیبانی از اثر انگشت (FragmentActivity)
 class MainActivity : FlutterFragmentActivity() {
-    private val channelName = "com.tadbirsoft.poolamo/sms"
+    private val channelName = "jibimo.shetabito.ir/sms"
     private var smsChannel: MethodChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {

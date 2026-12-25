@@ -1,4 +1,4 @@
-package com.tadbirsoft.poolamo
+package jibimo.shetabito.ir
 
 import android.Manifest
 import android.app.NotificationChannel
@@ -23,7 +23,7 @@ object SmsLiveBus {
 
 /// ذخیره پیامک‌های دریافتی در صف تا پردازش در فلاتر
 object SmsStore {
-    private const val PREFS = "poolamo_sms_monitor"
+    private const val PREFS = "jibimo_sms_monitor"
     private const val KEY_ENABLED = "sms_monitor_enabled"
     private const val KEY_PENDING = "pending_sms"
 
@@ -115,7 +115,7 @@ class SmsReceiver : BroadcastReceiver() {
 
 /// نمایش اعلان پیامک جدید (برای وقتی که برنامه بسته است؛ با لمس، برنامه باز می‌شود)
 object SmsNotifications {
-    private const val CHANNEL_ID = "poolamo_sms"
+    private const val CHANNEL_ID = "jibimo_sms"
 
     fun show(context: Context, sender: String, body: String) {
         if (Build.VERSION.SDK_INT >= 33 &&

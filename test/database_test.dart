@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:poolamo/core/constants.dart';
-import 'package:poolamo/core/jalali.dart';
-import 'package:poolamo/core/models.dart';
-import 'package:poolamo/data/app_database.dart';
+import 'package:jibimo/core/constants.dart';
+import 'package:jibimo/core/jalali.dart';
+import 'package:jibimo/core/models.dart';
+import 'package:jibimo/data/app_database.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
@@ -17,7 +17,7 @@ void main() {
     db = AppDatabase.instance;
     await db.close();
     final path = await databaseFactory.getDatabasesPath();
-    await databaseFactory.deleteDatabase('$path/poolamo.db');
+    await databaseFactory.deleteDatabase('$path/jibimo.db');
     await db.open();
   });
 

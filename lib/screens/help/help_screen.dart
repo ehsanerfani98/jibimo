@@ -30,7 +30,7 @@ class AboutScreen extends StatelessWidget {
                 Icon(Icons.account_balance_wallet, color: Colors.white, size: 44),
                 SizedBox(height: 10),
                 Text(
-                  'پولامو چیکار کردم؟',
+                  'جیبیمو',
                   style: TextStyle(
                     fontFamily: 'Vazir',
                     fontSize: 20,

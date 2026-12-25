@@ -13,8 +13,8 @@ class SubscriptionService extends ChangeNotifier {
 
   static final SubscriptionService instance = SubscriptionService._();
 
-  static const _prefsKeyPlan = 'poolamo_subscription_plan';
-  static const _prefsKeyUntil = 'poolamo_subscription_until';
+  static const _prefsKeyPlan = 'jibimo_subscription_plan';
+  static const _prefsKeyUntil = 'jibimo_subscription_until';
 
   bool _connected = false;
   bool _connecting = false;
@@ -176,7 +176,7 @@ class SubscriptionService extends ChangeNotifier {
     _error = null;
     notifyListeners();
     try {
-      await FlutterPoolakey.subscribe(sku, payload: 'poolamo-subscription');
+      await FlutterPoolakey.subscribe(sku, payload: 'jibimo-subscription');
       _busy = false;
       await refresh();
       return isActive;

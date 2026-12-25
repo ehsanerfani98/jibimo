@@ -12,7 +12,7 @@ import '../../widgets/app_widgets.dart';
 /// ابزارهای قفل برنامه — معادل FingerprintHandler در نسخه اصلی
 class LockHelpers {
   static String hash(String value) {
-    final bytes = utf8.encode('poolamo::$value');
+    final bytes = utf8.encode('jibimo::$value');
     return sha256.convert(bytes).toString();
   }
 

@@ -11,7 +11,7 @@ import '../providers/app_state.dart';
 /// در نسخه اصلی این کار با `SMSReceiver` و خواندن مستقیم
 /// `content://sms/inbox` انجام می‌شد.
 class SmsInboxService {
-  static const _channel = MethodChannel('com.tadbirsoft.poolamo/sms');
+  static const _channel = MethodChannel('jibimo.shetabito.ir/sms');
 
   /// خواندن پیامک‌های N روز گذشته؛ در iOS یا بدون مجوز، لیست خالی برمی‌گردد.
   static Future<List<Map<String, String>>> readInbox({int days = 10}) async {

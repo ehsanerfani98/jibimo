@@ -9,5 +9,5 @@ void main() async {
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
-  runApp(const PoolamoApp());
+  runApp(const JibimoApp());
 }

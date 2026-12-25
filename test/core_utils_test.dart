@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:poolamo/core/jalali.dart';
-import 'package:poolamo/core/money.dart';
+import 'package:jibimo/core/jalali.dart';
+import 'package:jibimo/core/money.dart';
 
 void main() {
   group('تبدیل تاریخ', () {

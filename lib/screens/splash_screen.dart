@@ -41,28 +41,24 @@ class _SplashScreenState extends State<SplashScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 84,
-              height: 84,
-              decoration: BoxDecoration(
-                color: AppColors.primary,
-                borderRadius: BorderRadius.circular(24),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(24),
+              child: Image.asset(
+                'assets/images/app_icon.png',
+                width: 84,
+                height: 84,
+                fit: BoxFit.cover,
               ),
-              child: const Icon(Icons.account_balance_wallet, color: Colors.white, size: 46),
             ),
             const SizedBox(height: 18),
             const Text(
-              'پولامو',
+              'جیبیمو',
               style: TextStyle(
                 fontFamily: 'Vazir',
                 fontSize: 28,
                 color: Colors.white,
                 fontWeight: FontWeight.w600,
               ),
-            ),
-            Text(
-              'چیکار کردم؟',
-              style: TextStyle(fontFamily: 'Vazir', fontSize: 15, color: AppColors.amber),
             ),
             const SizedBox(height: 26),
             if (error == null)

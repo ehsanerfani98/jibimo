@@ -154,7 +154,7 @@ class _BackupScreenState extends State<BackupScreen> {
         confirmLabel: 'اشتراک‌گذاری',
       );
       if (share && mounted) {
-        await Share.shareXFiles([XFile(file.path)], text: 'پشتیبان پولامو');
+        await Share.shareXFiles([XFile(file.path)], text: 'پشتیبان جیبیمو');
       }
     } finally {
       if (mounted) setState(() => busy = false);
@@ -167,7 +167,7 @@ class _BackupScreenState extends State<BackupScreen> {
       final state = context.read<AppState>();
       final file = await state.exportCsv();
       if (!mounted) return;
-      await Share.shareXFiles([XFile(file.path)], text: 'گزارش تراکنش‌های پولامو');
+      await Share.shareXFiles([XFile(file.path)], text: 'گزارش تراکنش‌های جیبیمو');
     } finally {
       if (mounted) setState(() => busy = false);
     }

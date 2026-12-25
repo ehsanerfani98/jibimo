@@ -13,7 +13,7 @@ if (keystorePropertiesFile.exists()) {
 def signDir = keystorePropertiesFile.parentFile
 
 android {
-    namespace = "com.tadbirsoft.poolamo"
+    namespace = "jibimo.shetabito.ir"
     compileSdk = 35
     ndkVersion = flutter.ndkVersion
 
@@ -28,7 +28,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.tadbirsoft.poolamo"
+        applicationId = "jibimo.shetabito.ir"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
