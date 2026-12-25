@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -50,7 +51,8 @@ class SubscriptionService extends ChangeNotifier {
       notifyListeners();
       return;
     }
-    await _connect();
+    // اتصال به بازار نباید مسیر شروع برنامه را متوقف کند؛ در پس‌زمینه انجام می‌شود
+    unawaited(_connect());
   }
 
   Future<void> _loadCache() async {
@@ -86,6 +88,15 @@ class SubscriptionService extends ChangeNotifier {
     _connecting = true;
     _error = null;
     notifyListeners();
+    // اگر بازار پاسخ نداد، وضعیت اتصال را ناموفق اعلام کن
+    Timer(const Duration(seconds: 6), () {
+      if (attempt == _connectionAttempt && _connecting && !_connected) {
+        _connecting = false;
+        _error ??=
+            'ارتباط با بازار برقرار نشد. مطمئن شوید برنامه بازار نصب و وارد حساب شده‌اید.';
+        notifyListeners();
+      }
+    });
     try {
       await FlutterPoolakey.connect(
         SubscriptionConfig.rsaPublicKey,
@@ -112,15 +123,6 @@ class SubscriptionService extends ChangeNotifier {
           _connect();
         },
       );
-      // اگر بازار پاسخ نداد، وضعیت اتصال را ناموفق اعلام کن
-      Future<void>.delayed(const Duration(seconds: 6), () {
-        if (attempt == _connectionAttempt && _connecting) {
-          _connecting = false;
-          _error ??=
-              'ارتباط با بازار برقرار نشد. مطمئن شوید برنامه بازار نصب و وارد حساب شده‌اید.';
-          notifyListeners();
-        }
-      });
     } on PlatformException catch (e) {
       if (attempt != _connectionAttempt) return;
       _connected = false;
