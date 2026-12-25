@@ -167,12 +167,28 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
           const SizedBox(height: 16),
           AppWidgets.sectionHeader('طرح‌های اشتراک'),
           if (service.connecting)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 20),
-              child: Center(child: CircularProgressIndicator()),
+            Row(
+              children: [
+                const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+                const SizedBox(width: 8),
+                Text('در حال اتصال به بازار…', style: AppWidgets.captionStyle(size: 11.5)),
+              ],
             )
-          else
-            for (final plan in plans)
+          else if (!service.connected)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OutlinedButton.icon(
+                onPressed: service.busy ? null : () => service.reconnect(),
+                icon: const Icon(Icons.refresh, size: 18),
+                label: const Text('تلاش دوباره برای اتصال به بازار'),
+              ),
+            ),
+          const SizedBox(height: 8),
+          for (final plan in plans)
               Card(
                 margin: const EdgeInsets.only(bottom: 10),
                 child: Padding(

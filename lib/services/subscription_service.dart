@@ -89,7 +89,7 @@ class SubscriptionService extends ChangeNotifier {
     _error = null;
     notifyListeners();
     // اگر بازار پاسخ نداد، وضعیت اتصال را ناموفق اعلام کن
-    Timer(const Duration(seconds: 6), () {
+    Timer(const Duration(seconds: 8), () {
       if (attempt == _connectionAttempt && _connecting && !_connected) {
         _connecting = false;
         _error ??=
@@ -97,8 +97,10 @@ class SubscriptionService extends ChangeNotifier {
         notifyListeners();
       }
     });
+    // نکته مهم: متد connect این کتابخانه در سمت اندروید نتیجه را برنمی‌گرداند،
+    // بنابراین هرگز نباید روی Future آن await کرد؛ نتیجه از طریق کالبک‌ها می‌آید.
     try {
-      await FlutterPoolakey.connect(
+      FlutterPoolakey.connect(
         SubscriptionConfig.rsaPublicKey,
         onSucceed: () {
           if (attempt != _connectionAttempt) return;
@@ -122,7 +124,15 @@ class SubscriptionService extends ChangeNotifier {
           notifyListeners();
           _connect();
         },
-      );
+      ).catchError((Object e) {
+        if (attempt != _connectionAttempt) return;
+        _connected = false;
+        _connecting = false;
+        _error = e is PlatformException
+            ? _messageFor(e)
+            : 'اتصال به بازار برقرار نشد';
+        notifyListeners();
+      });
     } on PlatformException catch (e) {
       if (attempt != _connectionAttempt) return;
       _connected = false;
@@ -138,6 +148,12 @@ class SubscriptionService extends ChangeNotifier {
     }
   }
 
+  /// تلاش دوباره برای اتصال به بازار
+  Future<void> reconnect() async {
+    await _connect();
+    if (_connected) await refresh();
+  }
+
   /// دریافت جزییات محصولات اشتراکی و اشتراک‌های فعال کاربر از بازار
   Future<void> refresh() async {
     if (!isAvailable) return;
@@ -145,14 +161,18 @@ class SubscriptionService extends ChangeNotifier {
     _error = null;
     notifyListeners();
     try {
-      final skus = await FlutterPoolakey.getSubscriptionSkuDetails(SubscriptionConfig.skus);
-      final subs = await FlutterPoolakey.getAllSubscribedProducts();
+      final skus = await FlutterPoolakey.getSubscriptionSkuDetails(SubscriptionConfig.skus)
+          .timeout(const Duration(seconds: 15));
+      final subs = await FlutterPoolakey.getAllSubscribedProducts()
+          .timeout(const Duration(seconds: 15));
       _skus = skus;
       _subscriptions = subs;
       _applySubscriptions(subs);
       await _saveCache();
     } on PlatformException catch (e) {
       _error = _messageFor(e);
+    } on TimeoutException {
+      _error = 'پاسخی از بازار دریافت نشد. دوباره تلاش کنید.';
     } catch (_) {
       _error = 'دریافت اطلاعات اشتراک از بازار انجام نشد';
     } finally {
@@ -170,9 +190,15 @@ class SubscriptionService extends ChangeNotifier {
     }
     if (!_connected) {
       await _connect();
-      for (var i = 0; i < 30 && !_connected && _connecting; i++) {
+      for (var i = 0; i < 90 && !_connected && _connecting; i++) {
         await Future<void>.delayed(const Duration(milliseconds: 100));
       }
+    }
+    if (!_connected) {
+      _error ??=
+          'ارتباط با بازار برقرار نشد. مطمئن شوید برنامه بازار نصب و وارد حساب شده‌اید.';
+      notifyListeners();
+      return false;
     }
     _busy = true;
     _error = null;
@@ -204,7 +230,7 @@ class SubscriptionService extends ChangeNotifier {
   Future<void> disconnect() async {
     if (!isAvailable) return;
     try {
-      await FlutterPoolakey.disconnect();
+      await FlutterPoolakey.disconnect().timeout(const Duration(seconds: 5));
     } catch (_) {
       // نادیده گرفتن خطای قطع اتصال
     }

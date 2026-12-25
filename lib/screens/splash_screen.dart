@@ -34,7 +34,8 @@ class _SplashScreenState extends State<SplashScreen> {
       // «با هر بار باز شدن برنامه باید اطلاعات اشتراک او دریافت شود»)
       final subscription = context.read<SubscriptionService>();
       await state.init();
-      await subscription.init();
+      // خواندن کش اشتراک حداکثر ۳ ثانیه؛ شروع برنامه نباید منتظر بازار بماند
+      await subscription.init().timeout(const Duration(seconds: 3), onTimeout: () {});
       if (!mounted) return;
       // الزام کافه‌بازار: پذیرش قوانین و حریم خصوصی باید پیش از ورود به
       // برنامه و هرگونه دسترسی به داده‌های حساس، با اقدام صریح کاربر
