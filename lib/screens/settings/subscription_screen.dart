@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/jalali.dart';
 import '../../core/subscription_config.dart';
 import '../../providers/app_state.dart';
+import '../../services/sms_monitor.dart';
 import '../../services/subscription_service.dart';
 import '../../widgets/app_widgets.dart';
 
@@ -211,6 +212,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     if (!mounted) return;
     if (ok) {
       AppWidgets.snackBar(context, 'اشتراک «$title» با موفقیت فعال شد');
+      // پس از فعال شدن اشتراک، پایش پیامک‌ها دوباره راه‌اندازی می‌شود
+      // تا بدون خروج از برنامه، ثبت خودکار از همین لحظه کار کند.
+      await SmsMonitor.instance.start(context.read<AppState>());
     } else if (service.error != null) {
       AppWidgets.snackBar(context, service.error!);
     }

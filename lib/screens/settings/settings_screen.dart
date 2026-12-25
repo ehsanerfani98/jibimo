@@ -6,6 +6,7 @@ import '../../core/jalali.dart';
 import '../../core/models.dart';
 import '../../providers/app_state.dart';
 import '../../services/sms_inbox_service.dart';
+import '../../services/subscription_service.dart';
 import '../../widgets/app_widgets.dart';
 import '../../widgets/input_widgets.dart';
 import '../../widgets/terms_dialog.dart';
@@ -44,6 +45,41 @@ class _SettingsScreenState extends State<SettingsScreen> {
     super.dispose();
   }
 
+  /// ثبت خودکار پیامک‌ها بخشی از اشتراک ویژه است؛ بدون اشتراک فعال،
+  /// با پذیرش کاربر باز می‌شود تا طرح‌های اشتراک را ببیند.
+  Future<bool> _requireSubscriptionForSms(BuildContext context) async {
+    if (context.read<SubscriptionService>().isActive) return true;
+    final go = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('اشتراک ویژه لازم است', style: AppWidgets.titleStyle(size: 15)),
+        content: Text(
+          'ثبت خودکار پیامک‌های بانکی و قبوض بخشی از اشتراک ویژه جیبیمو است. '
+          'با اولین اشتراک، دوره آزمایشی رایگان یک‌ماهه بازار نیز فعال می‌شود. '
+          'ثبت دستی عملیات‌ها بدون اشتراک هم به‌طور کامل در دسترس است.',
+          style: AppWidgets.captionStyle(size: 12),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('بعداً'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('مشاهده طرح‌ها'),
+          ),
+        ],
+      ),
+    );
+    if (go == true && context.mounted) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const SubscriptionScreen()),
+      );
+    }
+    return false;
+  }
+
   Future<void> _save() async {
     settings.specialBankAccountNo = _specialBankCtrl.text.trim();
     settings.specialNumbers = _specialNumbersCtrl.text.trim();
@@ -56,6 +92,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
+    final subActive = context.watch<SubscriptionService>().isActive;
     return Scaffold(
       appBar: AppBar(title: const Text('تنظیمات')),
       body: ListView(
@@ -115,10 +152,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('خواندن پیامک‌های بانکی'),
-            subtitle: const Text(
-                'پیامک‌های واریز/برداشت بانکی را در پس‌زمینه بررسی و برای ثبت تراکنش پاپ‌آپ نمایش می‌دهد'),
+            subtitle: Text(
+              subActive
+                  ? 'پیامک‌های واریز/برداشت بانکی را در پس‌زمینه بررسی و برای ثبت تراکنش پاپ‌آپ نمایش می‌دهد'
+                  : 'قابلیت ویژه — نیاز به اشتراک فعال دارد',
+            ),
             value: settings.readBankSms,
             onChanged: (v) async {
+              if (v && !await _requireSubscriptionForSms(context)) return;
               if (v) await SmsInboxService.requestPermission();
               setState(() => settings.readBankSms = v);
               await _save();
@@ -127,9 +168,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('خواندن پیامک‌های قبوض'),
-            subtitle: const Text('پیامک‌های قبض را در پس‌زمینه بررسی و برای ثبت هزینه پاپ‌آپ نمایش می‌دهد'),
+            subtitle: Text(
+              subActive
+                  ? 'پیامک‌های قبض را در پس‌زمینه بررسی و برای ثبت هزینه پاپ‌آپ نمایش می‌دهد'
+                  : 'قابلیت ویژه — نیاز به اشتراک فعال دارد',
+            ),
             value: settings.readBillSms,
             onChanged: (v) async {
+              if (v && !await _requireSubscriptionForSms(context)) return;
               if (v) await SmsInboxService.requestPermission();
               setState(() => settings.readBillSms = v);
               await _save();

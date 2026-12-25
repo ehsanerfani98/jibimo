@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/category_colors.dart';
 import '../../core/constants.dart';
@@ -31,11 +32,58 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (mounted) {
         SmsMonitor.instance.start(context.read<AppState>());
+        await _maybeShowWelcome();
       }
     });
+  }
+
+  /// راهنمای یک‌باره: کدام بخش‌ها رایگان است و کدام بخش نیازمند اشتراک
+  Future<void> _maybeShowWelcome() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool('jibimo_welcome_shown') == true) return;
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (ctx) => PopScope<void>(
+          canPop: false,
+          child: AlertDialog(
+            title: Text('به جیبیمو خوش آمدید', style: AppWidgets.titleStyle(size: 16)),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'ثبت دستی درآمد، هزینه و گزارش‌ها همیشه رایگان است.',
+                  style: AppWidgets.bodyStyle(size: 12.5),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'ثبت خودکار پیامک‌های بانکی و قبوض بخشی از اشتراک ویژه است؛ '
+                  'با اولین اشتراک، دوره آزمایشی رایگان یک‌ماهه بازار هم فعال '
+                  'می‌شود. طرح‌های اشتراک در منوی کناری (اشتراک ویژه) و بخش '
+                  'تنظیمات در دسترس هستند.',
+                  style: AppWidgets.bodyStyle(size: 12.5),
+                ),
+              ],
+            ),
+            actions: [
+              ElevatedButton(
+                onPressed: () => Navigator.of(ctx).pop(),
+                child: const Text('متوجه شدم'),
+              ),
+            ],
+          ),
+        ),
+      );
+      await prefs.setBool('jibimo_welcome_shown', true);
+    } catch (_) {
+      // نمایش راهنما نباید روند عادی برنامه را متوقف کند
+    }
   }
 
   @override

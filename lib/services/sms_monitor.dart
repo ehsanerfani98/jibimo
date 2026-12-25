@@ -6,6 +6,7 @@ import '../core/models.dart';
 import '../core/navigation.dart';
 import '../core/sms_parser.dart';
 import '../providers/app_state.dart';
+import 'subscription_service.dart';
 import '../screens/messages/sms_record_dialogs.dart';
 import 'sms_inbox_service.dart';
 
@@ -25,6 +26,12 @@ class SmsMonitor {
 
   Future<void> start(AppState state) async {
     _state = state;
+    // ثبت خودکار پیامک‌ها بخشی از اشتراک ویژه است؛ بدون اشتراک فعال،
+    // پایش پیامک غیرفعال می‌ماند (مجوزی هم درخواست نمی‌شود).
+    if (!SubscriptionService.instance.isActive) {
+      await SmsInboxService.setMonitoring(false);
+      return;
+    }
     final enabled = state.settings.readBankSms || state.settings.readBillSms;
     if (enabled) {
       final permitted = await SmsInboxService.hasPermission();
@@ -66,6 +73,8 @@ class SmsMonitor {
 
   Future<void> _handle(AppState state, String sender, String body) async {
     if (body.trim().isEmpty) return;
+    // اگر اشتراک در طول استفاده تمام شود، پردازش پیامک‌ها متوقف می‌شود.
+    if (!SubscriptionService.instance.isActive) return;
     if (!state.settings.readBankSms && !state.settings.readBillSms) return;
 
     final banks = (await state.db.banks())
