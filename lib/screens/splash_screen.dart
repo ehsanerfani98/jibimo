@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../core/app_terms.dart';
 import '../providers/app_state.dart';
 import '../services/subscription_service.dart';
 import '../widgets/app_widgets.dart';
+import '../widgets/terms_dialog.dart';
 
-/// صفحه شروع — مقداردهی پایگاه داده و هدایت به قفل یا خانه
+/// صفحه شروع — پذیرش قوانین، مقداردهی پایگاه داده و هدایت به قفل یا خانه
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -30,10 +33,62 @@ class _SplashScreenState extends State<SplashScreen> {
       context.read<SubscriptionService>().init();
       await state.init();
       if (!mounted) return;
+      // الزام کافه‌بازار: پذیرش قوانین و حریم خصوصی باید پیش از ورود به
+      // برنامه و هرگونه دسترسی به داده‌های حساس، با اقدام صریح کاربر
+      // (فشردن دکمه) گرفته شود.
+      final accepted = await AppTerms.acceptedVersion();
+      if (!mounted) return;
+      if (accepted < AppTerms.currentVersion) {
+        final ok = await _requireConsent();
+        if (!ok || !mounted) return;
+        await AppTerms.accept();
+        if (!mounted) return;
+      }
       final locked = state.isLocked;
       Navigator.of(context).pushReplacementNamed(locked ? '/lock' : '/home');
     } catch (e) {
-      if (mounted) setState(() => error.toString());
+      if (mounted) setState(() => error = e.toString());
+    }
+  }
+
+  /// نمایش پاپ‌آپ پذیرش قوانین تا زمان پذیرش یا خروج کاربر از برنامه
+  ///
+  /// دکمه بازگشت به‌عنوان پذیرش در نظر گرفته نمی‌شود (الزام بازار).
+  Future<bool> _requireConsent() async {
+    while (true) {
+      final ok = await showTermsDialog(context, consent: true);
+      if (!mounted) return false;
+      if (ok) return true;
+      final exit = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (ctx) => PopScope<bool>(
+          canPop: false,
+          child: AlertDialog(
+            title: Text('عدم پذیرش قوانین', style: AppWidgets.titleStyle(size: 15)),
+            content: Text(
+              'برای استفاده از جیبیمو باید با قوانین و حریم خصوصی موافقت کنید. '
+              'در صورت عدم پذیرش، برنامه بسته می‌شود.',
+              style: AppWidgets.captionStyle(size: 12),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(false),
+                child: const Text('مشاهده دوباره قوانین'),
+              ),
+              ElevatedButton(
+                onPressed: () => Navigator.of(ctx).pop(true),
+                child: const Text('خروج از برنامه'),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (!mounted) return false;
+      if (exit == true) {
+        await SystemNavigator.pop();
+        return false;
+      }
     }
   }
 

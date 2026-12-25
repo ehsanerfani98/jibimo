@@ -8,6 +8,7 @@ import '../../providers/app_state.dart';
 import '../../services/sms_inbox_service.dart';
 import '../../widgets/app_widgets.dart';
 import '../../widgets/input_widgets.dart';
+import '../../widgets/terms_dialog.dart';
 import 'backup_screen.dart';
 import 'lock_helpers.dart';
 import 'subscription_screen.dart';
@@ -285,6 +286,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           const SizedBox(height: 18),
           AppWidgets.sectionHeader('درباره'),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.privacy_tip_outlined, color: AppColors.primary),
+            title: const Text('قوانین و حریم خصوصی'),
+            subtitle: const Text('مشاهده متن قوانین و شرایط استفاده از برنامه'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => showTermsDialog(context),
+          ),
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.info_outline, color: AppColors.primary),
